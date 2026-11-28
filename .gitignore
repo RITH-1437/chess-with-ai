@@ -1,4 +1,8 @@
 
+# Python
+__pycache__/
+*.pyc
+
 # --- Secrets: never commit (added by projects audit 2026-11-28) ---
 .env
 .env.*
