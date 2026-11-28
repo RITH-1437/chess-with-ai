@@ -1,12 +1,19 @@
 const MoveClassifier = {
     classify: function(player, scoreBefore, scoreAfter, notation, bestMoveBefore) {
-        let diff = player === 'w' ? scoreAfter - scoreBefore : scoreBefore - scoreAfter;
-        
+        const safeBefore = Number.isFinite(Number(scoreBefore)) ? Number(scoreBefore) : 0;
+        const safeAfter = Number.isFinite(Number(scoreAfter)) ? Number(scoreAfter) : safeBefore;
+        const safeNotation = typeof notation === 'string' ? notation : '';
+
+        const diff = player === 'w' ? safeAfter - safeBefore : safeBefore - safeAfter;
+
         let classification = "";
         let explanation = "";
-        
-        if (notation === bestMoveBefore || diff > -0.20) {
-            if (notation.includes('x') && diff > 0.5) {
+
+        if (safeNotation.includes('#')) {
+            classification = "🔥 Forced Move";
+            explanation = "Delivers checkmate.";
+        } else if (safeNotation === bestMoveBefore || diff > -0.20) {
+            if (safeNotation.includes('x') && diff > 0.5) {
                 classification = "⭐ Brilliant";
                 explanation = "An incredible move that sacrifices material for a greater advantage.";
             } else if (diff > 0.3) {
@@ -32,12 +39,7 @@ const MoveClassifier = {
             classification = "❌ Blunder";
             explanation = "A critical error that severely damages your position.";
         }
-        
-        if (notation.includes('#')) {
-            classification = "🔥 Forced Move";
-            explanation = "Delivers checkmate.";
-        }
-        
+
         return { classification, explanation, diff };
     }
 };

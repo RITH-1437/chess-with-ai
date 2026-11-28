@@ -6,6 +6,7 @@ for this repository does not provide Node.js or a browser.
 """
 
 from pathlib import Path
+import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +21,7 @@ def read(path):
 
 def assert_true(condition, message):
     if not condition:
-      raise AssertionError(message)
+        raise AssertionError(message)
 
 
 def test_script_contracts():
@@ -34,7 +35,8 @@ def test_script_contracts():
     assert_true(source.count("getBestMove(") >= 1, "AI should expose getBestMove")
     assert_true(source.count("minimax(") >= 1, "AI should use minimax")
     assert_true("alpha" in source and "beta" in source, "AI should use alpha-beta pruning")
-    assert_true("promotion: \"q\"" in source, "promotion should preserve queen auto-promotion")
+    assert_true("quiescence(" in source, "AI should use quiescence search")
+    assert_true('promotion: "q"' in source, "promotion should preserve queen fallback")
     assert_true("game.move(" in source, "moves should be validated by chess.js")
     assert_true("onDragStart" in source and "onDrop" in source, "drag/drop handlers must exist")
 
@@ -55,14 +57,20 @@ def test_html_contracts():
         "soundToggle",
         "moveList",
         "evaluation",
+        "evalBarFill",
+        "promotionModal",
         "gameOverModal",
     ]
 
     for element_id in required_ids:
         assert_true(f'id="{element_id}"' in html, f"missing #{element_id}")
 
-    for difficulty in ["easy", "medium", "hard"]:
-        assert_true(f'value="{difficulty}"' in html, f"missing {difficulty} difficulty")
+    for difficulty, label in [("1", "Easy"), ("2", "Medium"), ("3", "Hard"), ("4", "Expert")]:
+        pattern = rf'<option[^>]*value="{difficulty}"[^>]*>\s*{label}\s*</option>'
+        assert_true(
+            re.search(pattern, html) is not None,
+            f"missing {label} (value={difficulty}) difficulty",
+        )
 
     assert_true("chessboard" in html.lower(), "chessboard.js dependency missing")
     assert_true("chess.min.js" in html, "chess.js dependency missing")

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta
     name="description"
     content="Play a responsive chess game against a local AI with legal move validation, timers, hints, move history, and difficulty levels."
@@ -52,7 +52,7 @@
     </div>
 
     <div id="engineStatus" class="engine-status" role="status" aria-live="polite">
-      AI: Balanced - Medium
+      Master AI · Medium
     </div>
   </header>
 
@@ -61,6 +61,9 @@
       <div class="board-panel">
         <div class="board-frame">
           <div id="board"></div>
+        </div>
+        <div class="eval-bar" aria-label="Position evaluation">
+          <div id="evalBarFill" class="eval-bar__fill" style="width: 50%"></div>
         </div>
         <div class="board-controls">
           <button id="flipBtn" class="btn" type="button">Flip Board</button>
@@ -128,8 +131,8 @@
       <div id="analysisPanel" class="hidden">
         <section class="analysis-card">
           <h2>Game Summary</h2>
-          <div id="analysisSummary" style="margin-bottom: 15px; font-size: 0.9rem;">Play a game and click Analyze to see the report.</div>
-          <button id="startAnalysisBtn" class="btn primary" style="width:100%" type="button">Analyze Game</button>
+          <div id="analysisSummary" class="analysis-summary">Play a game and click Analyze to see the report.</div>
+          <button id="startAnalysisBtn" class="btn primary analysis-btn" type="button">Analyze Game</button>
         </section>
         <section class="analysis-graph-card">
           <canvas id="evalGraph"></canvas>
@@ -140,7 +143,7 @@
         </section>
         <section class="analysis-details-card">
           <h2>Move Details</h2>
-          <div id="moveDetails" style="font-size: 0.9rem;">Select a move to see details.</div>
+          <div id="moveDetails" class="analysis-details">Select a move to see details.</div>
         </section>
       </div>
     </aside>
@@ -154,6 +157,19 @@
         <button id="newGameModalBtn" class="btn primary" type="button">New Game</button>
         <button id="analyzeModalBtn" class="btn" type="button">Analyze Game</button>
         <button id="closeModalBtn" class="btn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="promotionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
+    <div class="modal-content promo-modal">
+      <h2 id="promoTitle">Choose Promotion</h2>
+      <p>Select a piece to promote your pawn:</p>
+      <div class="promo-choices">
+        <button class="btn promo-btn" type="button" data-piece="q">♕ Queen</button>
+        <button class="btn promo-btn" type="button" data-piece="r">♖ Rook</button>
+        <button class="btn promo-btn" type="button" data-piece="b">♗ Bishop</button>
+        <button class="btn promo-btn" type="button" data-piece="n">♘ Knight</button>
       </div>
     </div>
   </div>

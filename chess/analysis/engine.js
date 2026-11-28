@@ -1,56 +1,95 @@
 class AnalysisEngine {
     constructor() {
         this.evaluator = new ChessEvaluator();
+        this.pieceOrderValues = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 20 };
     }
-    
+
+    scoreMoveForOrdering(move) {
+        let score = 0;
+        if (move.captured) {
+            const victim = this.pieceOrderValues[move.captured] || 1;
+            const attacker = this.pieceOrderValues[move.piece] || 1;
+            score += 10 * victim - attacker;
+        }
+        if (move.promotion) {
+            score += 8 + (this.pieceOrderValues[move.promotion] || 9);
+        }
+        if (move.san && (move.san.includes('+') || move.san.includes('#'))) {
+            score += 5;
+        }
+        return score;
+    }
+
+    normalizeScore(score) {
+        if (!Number.isFinite(score)) return 0;
+        if (score >= 500) return 100;
+        if (score <= -500) return -100;
+        return Number(score.toFixed(2));
+    }
+
     async analyzeMoves(moveHistory, progressCallback) {
         const game = new Chess();
         const results = [];
-        
+
+        if (!Array.isArray(moveHistory) || moveHistory.length === 0) {
+            return results;
+        }
+
         for (let i = 0; i < moveHistory.length; i++) {
             const move = moveHistory[i];
-            
+            const notation = typeof move === 'string' ? move : (move && move.san);
+            if (!notation) continue;
+
+            const fenBefore = (move && move.fenBefore) || game.fen();
             const evalBefore = await this.getEvaluation(game, 3);
             const bestMoveBefore = evalBefore.bestMove;
             const scoreBefore = evalBefore.score;
-            
-            game.move(move.san);
-            
+
+            const played = game.move(notation);
+            if (!played) continue;
+
             const evalAfter = await this.getEvaluation(game, 3);
             const scoreAfter = evalAfter.score;
-            
+
             results.push({
                 moveNumber: Math.floor(i / 2) + 1,
-                player: i % 2 === 0 ? 'w' : 'b',
-                notation: move.san,
-                fenBefore: moveHistory[i].fenBefore || game.fen(),
+                player: played.color || (i % 2 === 0 ? 'w' : 'b'),
+                notation: played.san,
+                fenBefore,
                 fenAfter: game.fen(),
                 scoreBefore,
                 scoreAfter,
                 bestMoveBefore
             });
-            
+
             if (progressCallback) progressCallback(i + 1, moveHistory.length);
-            
-            await new Promise(res => setTimeout(res, 20));
+
+            await new Promise(res => setTimeout(res, 0));
         }
-        
+
         return results;
     }
-    
+
     async getEvaluation(game, depth) {
         let bestMove = null;
-        
+
         const minimax = (g, d, alpha, beta, isMaximizing) => {
-            if (d === 0 || g.game_over()) {
+            if (g.in_checkmate()) {
+                return g.turn() === 'w' ? -(1000 + d) : (1000 + d);
+            }
+            if (g.in_draw() || g.in_stalemate() || g.in_threefold_repetition()) {
+                return 0;
+            }
+            if (d === 0) {
                 return this.quiesce(g, alpha, beta, isMaximizing);
             }
+
             const moves = g.moves({ verbose: true });
-            moves.sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0));
-            
+            moves.sort((a, b) => this.scoreMoveForOrdering(b) - this.scoreMoveForOrdering(a));
+
             if (isMaximizing) {
                 let maxEval = -Infinity;
-                for (let m of moves) {
+                for (const m of moves) {
                     g.move(m);
                     const ev = minimax(g, d - 1, alpha, beta, false);
                     g.undo();
@@ -64,7 +103,7 @@ class AnalysisEngine {
                 return maxEval;
             } else {
                 let minEval = Infinity;
-                for (let m of moves) {
+                for (const m of moves) {
                     g.move(m);
                     const ev = minimax(g, d - 1, alpha, beta, true);
                     g.undo();
@@ -78,25 +117,26 @@ class AnalysisEngine {
                 return minEval;
             }
         };
-        
-        const score = minimax(game, depth, -Infinity, Infinity, game.turn() === 'w');
-        return { score, bestMove };
+
+        const rawScore = minimax(game, depth, -Infinity, Infinity, game.turn() === 'w');
+        return { score: this.normalizeScore(rawScore), bestMove };
     }
-    
+
     quiesce(g, alpha, beta, isMaximizing) {
-        const stand_pat = this.evaluator.evaluate(g);
+        const standPat = this.evaluator.evaluate(g);
         if (isMaximizing) {
-            if (stand_pat >= beta) return beta;
-            if (alpha < stand_pat) alpha = stand_pat;
+            if (standPat >= beta) return beta;
+            if (alpha < standPat) alpha = standPat;
         } else {
-            if (stand_pat <= alpha) return alpha;
-            if (beta > stand_pat) beta = stand_pat;
+            if (standPat <= alpha) return alpha;
+            if (beta > standPat) beta = standPat;
         }
-        
-        const moves = g.moves({ verbose: true }).filter(m => m.captured);
-        
+
+        const moves = g.moves({ verbose: true }).filter(m => m.captured || m.promotion);
+        moves.sort((a, b) => this.scoreMoveForOrdering(b) - this.scoreMoveForOrdering(a));
+
         if (isMaximizing) {
-            for (let m of moves) {
+            for (const m of moves) {
                 g.move(m);
                 const score = this.quiesce(g, alpha, beta, false);
                 g.undo();
@@ -105,7 +145,7 @@ class AnalysisEngine {
             }
             return alpha;
         } else {
-            for (let m of moves) {
+            for (const m of moves) {
                 g.move(m);
                 const score = this.quiesce(g, alpha, beta, true);
                 g.undo();
