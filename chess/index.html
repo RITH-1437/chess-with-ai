@@ -14,7 +14,7 @@
     integrity="sha384-q94+BZtLrkL1/ohfjR8c6L+A6qzNH9R2hBLwyoAfu3i/WCvQjzL2RQJ3uNHDISdU"
     crossorigin="anonymous"
   >
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="./style.min.css">
 </head>
 <body>
@@ -63,7 +63,7 @@
           <div id="board"></div>
         </div>
         <div class="eval-bar" aria-label="Position evaluation">
-          <div id="evalBarFill" class="eval-bar__fill" style="width: 50%"></div>
+          <div id="evalBarFill" class="eval-bar__fill" role="progressbar" aria-label="White position advantage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" style="width: 50%"></div>
         </div>
         <div class="board-controls">
           <button id="flipBtn" class="btn" type="button">Flip Board</button>
@@ -73,12 +73,12 @@
     </section>
 
     <aside class="sidebar" aria-label="Game panel">
-      <div class="sidebar-tabs">
-        <button id="tabGame" class="btn active" type="button">Game</button>
-        <button id="tabAnalysis" class="btn" type="button">Analysis</button>
+      <div class="sidebar-tabs" role="tablist" aria-label="Sidebar views">
+        <button id="tabGame" class="btn active" type="button" role="tab" aria-selected="true" aria-controls="gamePanel">Game</button>
+        <button id="tabAnalysis" class="btn" type="button" role="tab" aria-selected="false" aria-controls="analysisPanel">Analysis</button>
       </div>
 
-      <div id="gamePanel">
+      <div id="gamePanel" role="tabpanel" aria-labelledby="tabGame">
         <section class="player-card">
           <div>
             <span class="card-kicker">Current turn</span>
@@ -128,7 +128,7 @@
         </section>
       </div>
 
-      <div id="analysisPanel" class="hidden">
+      <div id="analysisPanel" class="hidden" role="tabpanel" aria-labelledby="tabAnalysis">
         <section class="analysis-card">
           <h2>Game Summary</h2>
           <div id="analysisSummary" class="analysis-summary">Play a game and click Analyze to see the report.</div>

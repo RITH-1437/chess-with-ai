@@ -11,9 +11,10 @@ Chess With AI is a responsive browser chess game where you play White against a 
 
 - Complete legal move validation through chess.js.
 - Drag-and-drop chessboard with automatic snapback for illegal moves.
-- Pawn double moves, captures, en passant, castling, check, checkmate, stalemate, and queen promotion.
-- Easy, Medium, and Hard AI levels.
-- Local minimax AI with alpha-beta pruning, move ordering, and piece-square evaluation.
+- Pawn double moves, captures, en passant, castling, check, checkmate, stalemate, and interactive promotion piece selection (Queen, Rook, Bishop, Knight).
+- Four AI difficulty levels (Easy, Medium, Hard, Expert) and four AI styles (Master, Adaptive, Creative, Tactical).
+- Local minimax AI with alpha-beta pruning, quiescence search, transposition table, opening book, move ordering, and piece-square evaluation.
+- Post-game Analysis tab with evaluation chart, move classification, and accuracy summary.
 - Move history with temporary position preview.
 - Timers, score tracking, captured pieces, hints, board flip, and sound toggle.
 - Responsive glass-style gaming UI for desktop and mobile.
@@ -63,14 +64,19 @@ http://localhost:8000/chess/
 .
 ├── chess.html
 ├── chess/
+│   ├── analysis/
 │   ├── index.html
 │   ├── script.js
+│   ├── script.min.js
 │   ├── style.css
+│   ├── style.min.css
 │   └── README.md
 ├── docs/
 │   ├── ai-logic.md
 │   ├── architecture.md
 │   └── game-rules.md
+├── scripts/
+│   └── build.mjs
 ├── tests/
 │   ├── browser-rule-harness.html
 │   └── test_static_contracts.py
@@ -78,9 +84,15 @@ http://localhost:8000/chess/
 └── README.md
 ```
 
+If you modify `chess/script.js`, `chess/style.css`, or `chess/analysis/*.js`, regenerate the minified bundles before committing:
+
+```bash
+node scripts/build.mjs
+```
+
 ## AI Explanation
 
-The AI evaluates positions from Black's perspective. Easy mode uses a shallow weighted selector that prefers tactical and central moves. Medium and Hard use minimax with alpha-beta pruning. Move ordering prioritizes mate, captures, checks, promotions, castling, and center control so the search can prune more branches.
+The AI evaluates positions from Black's perspective. Easy mode uses a shallow weighted selector that prefers tactical and central moves. Medium, Hard, and Expert use minimax with alpha-beta pruning, quiescence search, and a transposition table. Move ordering prioritizes mate, captures, checks, promotions, castling, and center control so the search can prune more branches.
 
 See [docs/ai-logic.md](docs/ai-logic.md) for details.
 
@@ -89,7 +101,7 @@ See [docs/ai-logic.md](docs/ai-logic.md) for details.
 Run static repository checks:
 
 ```bash
-python3 tests/test_static_contracts.py
+python3 tests/test_static_contracts.py   # or `py tests/test_static_contracts.py` on Windows
 ```
 
 Open the browser rule harness for chess.js gameplay checks:
@@ -100,7 +112,6 @@ tests/browser-rule-harness.html
 
 ## Future Roadmap
 
-- Add promotion piece selection.
 - Add optional human-vs-human mode.
 - Add offline vendored dependencies or a build step with pinned SRI hashes.
 - Add screenshot automation when a browser test runner is available.

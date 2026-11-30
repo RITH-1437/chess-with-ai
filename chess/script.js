@@ -1232,8 +1232,14 @@ class ChessApp {
     const analysisPanel = document.getElementById("analysisPanel");
 
     const isGame = tab === "game";
-    if (tabGame) tabGame.classList.toggle("active", isGame);
-    if (tabAnalysis) tabAnalysis.classList.toggle("active", !isGame);
+    if (tabGame) {
+      tabGame.classList.toggle("active", isGame);
+      tabGame.setAttribute("aria-selected", String(isGame));
+    }
+    if (tabAnalysis) {
+      tabAnalysis.classList.toggle("active", !isGame);
+      tabAnalysis.setAttribute("aria-selected", String(!isGame));
+    }
     if (gamePanel) gamePanel.classList.toggle("hidden", !isGame);
     if (analysisPanel) analysisPanel.classList.toggle("hidden", isGame);
   }
@@ -2596,8 +2602,15 @@ if (typeof module !== "undefined" && module.exports) {
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
   const bootChessApp = () => {
-    if (document.getElementById("board") && typeof Chessboard === "function") {
-      window.chessGame = new ChessApp();
+    if (document.getElementById("board")) {
+      if (typeof Chess === "function" && typeof Chessboard === "function") {
+        window.chessGame = new ChessApp();
+      } else {
+        const statusEl = document.getElementById("status");
+        if (statusEl) {
+          statusEl.textContent = "Failed to load chess libraries. Check your network connection and reload.";
+        }
+      }
     }
   };
   if (document.readyState === "loading") {
